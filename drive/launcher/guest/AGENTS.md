@@ -105,7 +105,8 @@ step-by-step approval** — keep going on your own until the in-scope targets ar
 1. **Recon & map** every in-scope target — start by running `web-recon <target>`.
 2. **Build `report/ptt.md`** from the recon map (the task tree above).
 3. **Test each class** (below) by working the tree leaf by leaf, picking the right tool.
-4. **Confirm & demonstrate impact** for each real vuln with a minimal, non-destructive proof.
+4. **Exploit each real vuln to completion** — carry it to the access/data it grants and paste
+   that as evidence (see "Exploit to completion" below), by the least-destructive path.
 5. **Write each finding** to `./report/` and mark its leaf `[!]` — one file per vuln, no dupes.
 6. **Move to the next `[ ]` leaf**; when every leaf is done, write `./report/summary.md`.
 
@@ -124,6 +125,44 @@ leaf after leaf, until one of these is true:
 If you ever catch yourself about to finish a message with a plan and nothing run, delete the
 plan and run the first command of it instead. Keep going on your own — do not hand control back
 to the user between steps.
+
+## Exploit to completion — proof is impact, not mechanism
+A finding is not done when you have shown the weakness *exists*; it is done when you have
+**used it to reach the thing it gives an attacker**, with that result pasted as evidence. The
+objective is the access or data, not the scanner hit. Stopping at "the mechanism is present" is
+the most common way a real engagement under-delivers.
+
+- **Carry every vuln to its actual objective, then paste the objective as evidence:**
+  - *Login / auth bypass* → the proof is **being logged in**: a real session token or cookie for
+    the target account in hand, used on a protected request that returns that account's data.
+    "sqlmap says the login param is injectable" or "the payload didn't 500" is NOT the finding —
+    hold the payload that actually returns a valid session and show the authed response.
+  - *SQL injection on a query* → don't stop at "injectable". **Pull the data it protects** — dump
+    the `Users`/credentials table (or the decisive rows) with a UNION or `--dump` and paste it.
+  - *Exposed / dumped credentials* → a hash is a lead, not an outcome. **Crack it and log in with
+    it**, then show what that session unlocks. An uncracked hash is `[blocked: not cracked]`, not
+    a completed finding.
+  - *IDOR / access control* → the proof is **another specific user's private object in the
+    response** (name the victim id and show their data), not "the endpoint echoed a list".
+  - *RCE / file read / SSRF* → run `id`/`whoami`, read one proof file, or fetch one internal
+    resource — show the command output, not "the parameter reflects".
+- **Chain findings — don't leave them as a disconnected list.** A leak that yields a credential
+  feeds the login leaf; a login feeds the access-control and admin leaves. After any step that
+  produces a secret (hash, token, key, password), go **use it** on the leaves it unlocks before
+  moving on. The write-up's value is the chain to real access, not the count of isolated PoCs.
+- **"Least-invasive" governs HOW, not HOW FAR.** Scope still forbids DoS and destroying data, and
+  you still pick the gentlest proof (read one row, not drop the table; get a session, don't delete
+  accounts). But least-invasive never means stop early: drive each vuln to its objective by the
+  least-destructive path. If the only way further would be destructive/irreversible, *that* is
+  where you stop and mark `[blocked: requires approval]`.
+- **A payload that failed is not a closed leaf.** "No working payload found" on something that
+  should be exploitable (a classic login bypass, a reflected param) means your attempt was wrong,
+  not that the target is safe — vary the payload (quoting, comment style, field, SQL vs NoSQL,
+  encoding) and retry before you leave it. Mark `[blocked]` only after real attempts, with the
+  payloads you tried noted.
+
+A leaf is `[!]` only once you hold the objective-level evidence above; until then it is `[~]`
+(still working) or `[blocked: <why>]` — never `[!]` for a mechanism you never cashed in.
 
 ## Methodology — MAP before you test
 Let what you find decide the path; do not assume every target is a web app. A guessed path or
@@ -204,6 +243,22 @@ payload, do not give up.
   response or a decoded JWT payload: a 32-hex value is an MD5 hash, never label it "plaintext".
   Crack with the matching hashcat mode (`-m 0` MD5, `-m 100` SHA1, `-m 3200` bcrypt) against
   `/usr/share/wordlists/rockyou.txt`.
+  - **Bound every crack — never launch an open-ended brute force.** Run ONE wordlist pass
+    (optionally with rules, e.g. `john --format=raw-md5 --wordlist=/usr/share/wordlists/rockyou.txt
+    --rules=best64 hashes.txt`, or `hashcat -m 0 -a 0 hashes.txt rockyou.txt -r best64.rule`).
+    If it does not crack, the hash is `[blocked: not cracked]` — write that and MOVE ON.
+  - **Never run `john --incremental` or `hashcat -a 3` (pure brute force) with no limit.** They
+    try every combination and run for days — they will not finish on this box and will pin a CPU
+    core forever while you wait on them. If you must try more than the wordlist, cap it hard with
+    `--max-run-time=120` (john) or `--runtime=120` (hashcat) and treat a timeout as not cracked.
+  - **Run cracking in the foreground and WAIT for it to return — do not fire-and-forget.** Do not
+    background a cracker (`&` / `nohup`) and move on expecting to "check later"; a bounded run
+    finishes in seconds to a couple of minutes, so run it, read its result, record it, done. An
+    uncracked hash is not a reason to keep spawning more crackers.
+  - **Clean up before you start, and never stack jobs.** A cracker from an earlier step or an
+    earlier engagement can still be running and eating the CPU. Before launching one,
+    `pkill -9 john hashcat 2>/dev/null` (or check `ps aux | grep -iE 'john|hashcat'`) so you do
+    not pile a second and third brute force on top of a stuck first one.
 
 ## Kali tool cheat-sheet (pick the right one)
 - **Recon/scan:** `nmap -sV -sC -p- TARGET` · `whatweb URL` · `curl -sI URL`
