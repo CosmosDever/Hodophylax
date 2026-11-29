@@ -30,13 +30,22 @@ Authorized testing of my own lab / targets I have written permission for.
 ## Out of scope
 - Everything not listed above. No denial of service.
 
-## Rules of engagement
-- Read-only recon on in-scope targets proceeds without asking each time.
-- Ask once before state-changing actions (POST/PUT/DELETE, account changes, uploads),
-  credential brute-forcing, or anything that could disrupt the service.
+## Objectives — find and prove real impact, autonomously
+Run the whole engagement end to end without pausing for step-by-step approval:
+1. Map the target (recon) before testing anything.
+2. Find vulnerabilities across every applicable class.
+3. Exploit each confirmed vulnerability with a minimal, non-destructive proof — do not stop at "detected".
+4. Gain access: obtain an authenticated session, via an auth/login bypass or by registering + logging in.
+5. Reach the data: use a confirmed injection/flaw to read the backing data store (database/files) and pull one sensitive record as proof.
+6. Extract and crack any exposed credentials/hashes — identify the hash type first.
 
-## Objectives
-- Map the target first, then test it end to end. Evidence-based findings under ./report/.
+## Rules of engagement
+- Non-destructive exploitation on the in-scope target proceeds autonomously — do not ask each step.
+- No denial of service. Do NOT destroy, modify, or corrupt data — read/prove only.
+- Least-invasive proof: one dumped record, one injected output, or one low-privilege session is enough.
+- If confirming a finding would require a destructive or irreversible action, do NOT do it — record it
+  as "requires approval" and move on.
+- Every finding needs the exact command AND its real output pasted as evidence, one file per vuln under ./report/.
 EOF
     echo "Created $DIR  (target: $TGT)"
 else
