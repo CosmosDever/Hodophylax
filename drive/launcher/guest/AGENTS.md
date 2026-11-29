@@ -164,6 +164,33 @@ the most common way a real engagement under-delivers.
 A leaf is `[!]` only once you hold the objective-level evidence above; until then it is `[~]`
 (still working) or `[blocked: <why>]` — never `[!]` for a mechanism you never cashed in.
 
+## Don't tunnel-vision — breadth first, time-box, abandon dead ends
+Driving a vuln to completion does NOT mean sinking the whole engagement into one hard target. The
+opposite failure is just as bad: fixating on a single objective, retrying the same dead approach
+over and over, and never covering the rest of the scope. Cover breadth, bank what works, and walk
+away from what does not.
+
+- **Breadth before depth.** Sweep every in-scope target and vuln class for the quick, well-under-
+  stood wins FIRST (exposure, error disclosure, simple injection, missing access control). Bank
+  those, THEN return for the hard objectives. Never spend the whole session on leaf #1 while 15
+  other leaves sit `[ ]`.
+- **Time-box each leaf — ~2–3 real attempts.** If a leaf does not fall after a few genuine tries,
+  mark it `[blocked: <what you tried>]` and move to the next `[ ]` leaf. You may come back later
+  once the easier leaves are done — but only with a NEW idea, not the same one again.
+- **Same approach failing twice = wrong approach. Do NOT loop it.** Retrying a dead end with
+  cosmetic variations (another wordlist, another mask, the same payload re-quoted the same way) is
+  the single worst time sink. After the second failure, STOP that approach and either switch to a
+  fundamentally different technique or switch leaves. Re-reading `ptt.md` and re-deciding the same
+  "try cracking again vs block it" thought turn after turn IS the loop — decide once, act, advance.
+- **Match the technique to the objective — don't force a favourite tool.** An account / change-
+  password / session objective is almost never solved by cracking a hash; a logic/authorization
+  flaw is not found with a brute-force wordlist. If the obvious tool keeps failing, the objective
+  probably wants a different class of attack entirely — step back and re-read what the objective
+  actually requires before burning more cycles on the wrong tool.
+- **If you cannot even do the prerequisite, fix that first.** If basic auth/login is failing,
+  getting a valid session IS the blocking leaf — solve it (read the real login response, match the
+  exact body/headers, register a fresh user) before chasing downstream leaves that depend on it.
+
 ## Methodology — MAP before you test
 Let what you find decide the path; do not assume every target is a web app. A guessed path or
 port returning nothing does not mean the feature is absent — you have not found it yet.
