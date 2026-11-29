@@ -26,6 +26,9 @@ install -m 755 "$WORK/opencode" "$HOME/.local/bin/opencode"
 # "execute": "deny" turns OFF OpenCode's Code Mode (where the model writes JS that imports
 # node:fs etc.) so every tool is a plain direct call. Local models that emit classic tool calls
 # (Qwen) work; without this they loop on "Cannot import 'fs': this runtime doesn't provide it".
+# limit.context tells OpenCode the model's real context window so it auto-compacts before the
+# server rejects an over-long request. Without it OpenCode assumes 200k and never compacts.
+# KEEP THIS IN SYNC with start-llm.ps1's -ContextSize (both default to 65536 / 64k).
 cat > "$HOME/.config/opencode/opencode.json" <<EOF
 {
   "\$schema": "https://opencode.ai/config.json",
@@ -35,7 +38,7 @@ cat > "$HOME/.config/opencode/opencode.json" <<EOF
       "npm": "@ai-sdk/openai-compatible",
       "name": "Hodophylax Local",
       "options": { "baseURL": "http://$HOST_IP:8080/v1", "apiKey": "local" },
-      "models": { "local": { "name": "Local model" } }
+      "models": { "local": { "name": "Local model", "limit": { "context": 65536 } } }
     }
   },
   "permission": { "execute": "deny", "bash": "allow", "edit": "allow", "webfetch": "allow" }

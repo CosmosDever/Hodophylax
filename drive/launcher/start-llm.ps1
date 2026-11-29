@@ -4,9 +4,13 @@
 param(
     [string]$Model = '',
     [int]$Port = 8080,
-    [int]$ContextSize = 32768,
+    # 64k context so long agent sessions don't overrun. Keep opencode.json's model
+    # limit.context (in setup-ai.sh) in sync with this so OpenCode auto-compacts in time.
+    [int]$ContextSize = 65536,
     [int]$GpuLayers = -1,
-    [ValidateSet('f16', 'q8_0', 'q4_0')] [string]$KvCache = 'q8_0',
+    # q4_0 KV cache halves the context memory so 64k fits an 8 GB card. Use q8_0 for a bit
+    # more fidelity if you have the VRAM (and can lower -ContextSize to fit).
+    [ValidateSet('f16', 'q8_0', 'q4_0')] [string]$KvCache = 'q4_0',
     [ValidateSet('auto', 'on', 'off')] [string]$Shim = 'auto',
     [switch]$SkipPreflight
 )
