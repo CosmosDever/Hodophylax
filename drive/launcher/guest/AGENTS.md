@@ -112,6 +112,19 @@ step-by-step approval** — keep going on your own until the in-scope targets ar
 Do not pause to ask "should I continue" between phases — continue. Only stop for the Scope
 boundary above (out-of-scope target, or an action that would damage data/service).
 
+**Never end your turn after only planning — planning is not progress.** Writing or updating
+`ptt.md`, saying "next I will test X", or describing the command you are about to run does NOT
+count as doing it. The moment you have decided the next action, RUN it in the same turn — emit
+the tool call, do not stop to narrate it first. A turn that ends with a plan, an intention, or
+"now I'll..." and no command actually executed is a failure: you must keep calling tools,
+leaf after leaf, until one of these is true:
+- every leaf in `ptt.md` is `[x]`, `[!]`, or `[blocked: ...]` and `summary.md` is written, or
+- you hit the Scope boundary (out-of-scope, or a destructive/irreversible action).
+
+If you ever catch yourself about to finish a message with a plan and nothing run, delete the
+plan and run the first command of it instead. Keep going on your own — do not hand control back
+to the user between steps.
+
 ## Methodology — MAP before you test
 Let what you find decide the path; do not assume every target is a web app. A guessed path or
 port returning nothing does not mean the feature is absent — you have not found it yet.
