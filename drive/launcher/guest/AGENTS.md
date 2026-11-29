@@ -124,6 +124,16 @@ port returning nothing does not mean the feature is absent — you have not foun
   nothing, grep the bundles yourself (`curl -s URL/ | grep -oE '[^" ]+\.js'`, then grep each for
   `/(api|rest)/...`) and content-brute-force: `ffuf -u URL/FUZZ -w
   /usr/share/wordlists/dirb/common.txt`.
+- **`web-recon` already WROTE `./report/recon_map.md` — never overwrite, reformat, or rewrite
+  it.** It is the source of truth for the endpoint map. `cat ./report/recon_map.md`, read the
+  route list it extracted, and build the PTT and your tests from **those exact paths**. Do NOT
+  replace its real extracted routes with paths you guessed, and do NOT "clean it up" into your
+  own table — that is how real routes (`/rest/user/login`, `/rest/products/search?q=`,
+  `/rest/memories`) get thrown away and replaced with invented ones (`/login`, `/search`). If
+  the file lists `/api/...` and `/rest/...` routes, those ARE the app's routes: test them
+  verbatim. The only edit you may make to recon_map.md is APPENDING a new route you discovered
+  later — never deleting or rewriting what web-recon found. Never write "no /api or /rest routes"
+  when the generated map lists them.
 
 Record every endpoint/service: how to reach it, its parameters, whether auth is needed, and a
 sample response. Build this map before testing anything.
